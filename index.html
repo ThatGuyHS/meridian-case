@@ -1,0 +1,1133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Death at the Hotel Meridian</title>
+<style>
+  :root {
+    --desk: #15161b;
+    --desk-glow: rgba(214, 178, 116, 0.10);
+    --paper: #ede3ce;
+    --paper-deep: #e2d5b8;
+    --paper-line: #cbbc99;
+    --ink: #2b2620;
+    --ink-faint: #6b6152;
+    --stamp: #93271e;
+    --pen: #3a5a78;
+    --gold: #8a6d3b;
+    --card-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.4);
+    --tab-idle: #d8cbab;
+    --focus: #3a5a78;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --desk: #b3a98f;
+      --desk-glow: rgba(255, 252, 240, 0.35);
+      --paper: #f3ead6;
+      --paper-deep: #e8dcc0;
+      --card-shadow: 0 14px 34px rgba(60, 50, 30, 0.35), 0 2px 6px rgba(60, 50, 30, 0.2);
+      --tab-idle: #e0d4b4;
+    }
+  }
+  :root[data-theme="dark"] {
+    --desk: #15161b;
+    --desk-glow: rgba(214, 178, 116, 0.10);
+    --paper: #ede3ce;
+    --paper-deep: #e2d5b8;
+    --card-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.4);
+    --tab-idle: #d8cbab;
+  }
+  :root[data-theme="light"] {
+    --desk: #b3a98f;
+    --desk-glow: rgba(255, 252, 240, 0.35);
+    --paper: #f3ead6;
+    --paper-deep: #e8dcc0;
+    --card-shadow: 0 14px 34px rgba(60, 50, 30, 0.35), 0 2px 6px rgba(60, 50, 30, 0.2);
+    --tab-idle: #e0d4b4;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(ellipse 90% 60% at 50% -10%, var(--desk-glow), transparent 60%),
+      var(--desk);
+    min-height: 100vh;
+    font-family: "American Typewriter", "Courier Prime", "Courier New", ui-monospace, monospace;
+    color: var(--ink);
+    line-height: 1.55;
+    padding: clamp(12px, 3vw, 40px) clamp(8px, 2.5vw, 32px) 80px;
+  }
+
+  .label,
+  .tabs button,
+  .stamp,
+  .btn,
+  legend,
+  .clue-kind {
+    font-family: "Avenir Next Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+
+  .hand {
+    font-family: "Snell Roundhand", "Savoye LET", "Segoe Script", cursive;
+    color: var(--pen);
+    letter-spacing: 0.01em;
+  }
+
+  .folder {
+    max-width: 880px;
+    margin: 0 auto;
+  }
+
+  /* ---------- masthead ---------- */
+  .cover-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    justify-content: space-between;
+    align-items: baseline;
+    color: var(--paper-deep);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-family: "Avenir Next Condensed", "Arial Narrow", Arial, sans-serif;
+    padding: 0 6px 10px;
+    opacity: 0.85;
+  }
+  @media (prefers-color-scheme: light) { .cover-strip { color: #4c4433; } }
+  :root[data-theme="light"] .cover-strip { color: #4c4433; }
+  :root[data-theme="dark"] .cover-strip { color: var(--paper-deep); }
+
+  /* ---------- tabs ---------- */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 0 10px;
+    flex-wrap: wrap;
+  }
+  .tabs button {
+    border: 1px solid rgba(0, 0, 0, 0.35);
+    border-bottom: none;
+    background: var(--tab-idle);
+    color: var(--ink);
+    font-size: 12.5px;
+    padding: 9px 16px 7px;
+    border-radius: 6px 6px 0 0;
+    cursor: pointer;
+    position: relative;
+    top: 1px;
+    opacity: 0.82;
+  }
+  .tabs button[aria-selected="true"] {
+    background: var(--paper);
+    opacity: 1;
+    padding-top: 12px;
+    font-weight: 700;
+  }
+  .tabs button:focus-visible,
+  .btn:focus-visible,
+  .spot:focus-visible,
+  .topic:focus-visible,
+  .suspect-card:focus-visible,
+  input:focus-visible + span {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .tabs .badge {
+    display: inline-block;
+    background: var(--stamp);
+    color: var(--paper);
+    border-radius: 9px;
+    font-size: 10.5px;
+    padding: 1px 7px;
+    margin-left: 6px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ---------- the sheet ---------- */
+  .sheet {
+    background: var(--paper);
+    border: 1px solid rgba(0, 0, 0, 0.35);
+    box-shadow: var(--card-shadow);
+    padding: clamp(20px, 4vw, 48px);
+    position: relative;
+  }
+  .sheet::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: 1px solid rgba(43, 38, 32, 0.18);
+    pointer-events: none;
+  }
+
+  h1 {
+    font-size: clamp(22px, 4.4vw, 34px);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin: 6px 0 2px;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  h2 {
+    font-size: 17px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 6px;
+    margin: 0 0 16px;
+  }
+  h3 { font-size: 15px; margin: 0 0 4px; letter-spacing: 0.04em; }
+  p { max-width: 62ch; }
+
+  .stamp {
+    display: inline-block;
+    color: var(--stamp);
+    border: 3px double var(--stamp);
+    padding: 3px 12px;
+    font-weight: 700;
+    font-size: 13px;
+    transform: rotate(-5deg);
+    opacity: 0.85;
+    mix-blend-mode: multiply;
+    user-select: none;
+  }
+
+  .meta-row {
+    display: flex;
+    gap: 8px 24px;
+    flex-wrap: wrap;
+    color: var(--ink-faint);
+    font-size: 12.5px;
+    margin: 10px 0 4px;
+  }
+
+  hr.rule {
+    border: none;
+    border-top: 1px solid var(--paper-line);
+    margin: 22px 0;
+  }
+
+  .btn {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 12px 26px;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  .btn.secondary {
+    background: transparent;
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+  }
+  .btn:hover { opacity: 0.88; }
+
+  /* ---------- brief ---------- */
+  .telegram {
+    background: var(--paper-deep);
+    border: 1px solid var(--paper-line);
+    padding: 18px 22px;
+    margin: 18px 0;
+    font-size: 14px;
+    letter-spacing: 0.03em;
+  }
+  .cast { list-style: none; padding: 0; margin: 12px 0 0; }
+  .cast li {
+    padding: 7px 0;
+    border-bottom: 1px dotted var(--paper-line);
+    font-size: 14px;
+  }
+  .cast li strong { letter-spacing: 0.05em; }
+
+  /* ---------- locations ---------- */
+  .loc-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .loc-nav button {
+    font-family: inherit;
+    background: transparent;
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+    padding: 8px 14px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .loc-nav button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+
+  .spot-list { display: grid; gap: 10px; }
+  .spot {
+    text-align: left;
+    font-family: inherit;
+    background: var(--paper-deep);
+    border: 1px solid var(--paper-line);
+    padding: 12px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    color: var(--ink);
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: baseline;
+  }
+  .spot:hover { border-color: var(--ink); }
+  .spot .tick { color: var(--ink-faint); font-size: 12px; white-space: nowrap; }
+  .spot .tick.clued { color: var(--stamp); font-weight: 700; }
+
+  .finding {
+    border-left: 3px solid var(--gold);
+    background: rgba(138, 109, 59, 0.07);
+    padding: 14px 18px;
+    margin-top: 16px;
+    font-size: 14.5px;
+    min-height: 56px;
+  }
+  .finding .from { font-size: 11.5px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 6px; }
+
+  /* ---------- suspects ---------- */
+  .suspect-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+  }
+  .suspect-card {
+    font-family: inherit;
+    text-align: left;
+    background: var(--paper-deep);
+    border: 1px solid var(--paper-line);
+    padding: 0 0 12px;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .suspect-card:hover { border-color: var(--ink); }
+  .mug {
+    height: 96px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      repeating-linear-gradient(to bottom, transparent 0 17px, rgba(43, 38, 32, 0.16) 17px 18px),
+      #cfc2a2;
+    border-bottom: 1px solid var(--paper-line);
+    margin-bottom: 10px;
+  }
+  .mug .mono {
+    width: 58px; height: 58px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    letter-spacing: 0.06em;
+    font-family: "Big Caslon", Georgia, serif;
+  }
+  .suspect-card h3, .suspect-card .role { padding: 0 14px; }
+  .suspect-card .role { font-size: 12.5px; color: var(--ink-faint); }
+  .suspect-card .asked { padding: 6px 14px 0; font-size: 11.5px; color: var(--stamp); letter-spacing: 0.08em; text-transform: uppercase; }
+
+  .interview-head { display: flex; gap: 16px; align-items: center; margin-bottom: 6px; flex-wrap: wrap; }
+  .topic-list { display: grid; gap: 8px; margin: 16px 0; }
+  .topic {
+    font-family: inherit;
+    text-align: left;
+    background: transparent;
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+    padding: 10px 14px;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  .topic:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+  .topic:disabled {
+    border-style: dashed;
+    border-color: var(--ink-faint);
+    color: var(--ink-faint);
+    cursor: not-allowed;
+  }
+  .topic .hint { display: block; font-size: 11.5px; font-style: italic; letter-spacing: 0.02em; margin-top: 2px; }
+  .topic.asked-t { border-color: var(--ink-faint); color: var(--ink-faint); border-style: solid; }
+  .topic.asked-t:hover { background: var(--paper-deep); color: var(--ink); }
+
+  .transcript {
+    border-left: 3px solid var(--pen);
+    background: rgba(58, 90, 120, 0.06);
+    padding: 14px 18px;
+    font-size: 14.5px;
+    min-height: 72px;
+  }
+  .transcript .who { font-size: 11.5px; color: var(--pen); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 6px; }
+
+  /* ---------- notebook ---------- */
+  .clue-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .clue-card {
+    background: #fbf6e9;
+    border: 1px solid var(--paper-line);
+    box-shadow: 2px 3px 0 rgba(43, 38, 32, 0.12);
+    padding: 12px 14px 14px;
+    font-size: 13px;
+    position: relative;
+  }
+  @media (prefers-color-scheme: light) { .clue-card { background: #fdf9ee; } }
+  .clue-kind {
+    font-size: 10px;
+    color: var(--paper);
+    background: var(--gold);
+    display: inline-block;
+    padding: 2px 8px;
+    margin-bottom: 8px;
+  }
+  .clue-kind.testimony { background: var(--pen); }
+  .clue-card h3 { font-size: 13.5px; }
+  .clue-card p { margin: 4px 0 0; font-size: 12.5px; color: #4a4438; }
+  .nb-note { margin-top: 20px; font-size: 21px; }
+
+  /* ---------- accuse ---------- */
+  fieldset {
+    border: 1.5px solid var(--ink);
+    margin: 0 0 20px;
+    padding: 14px 18px 16px;
+  }
+  legend { font-size: 12.5px; font-weight: 700; padding: 0 8px; }
+  .choice { display: block; padding: 6px 0; font-size: 14px; cursor: pointer; }
+  .choice input { margin-right: 10px; accent-color: var(--stamp); }
+  .proof-note { font-size: 12.5px; color: var(--ink-faint); margin: 4px 0 10px; }
+
+  .verdict { margin-top: 8px; }
+  .verdict .big-stamp {
+    font-size: clamp(26px, 5vw, 40px);
+    padding: 8px 28px;
+    border-width: 5px;
+    transform: rotate(-7deg);
+    margin: 10px 0 18px;
+  }
+  .verdict .big-stamp.open { color: var(--pen); border-color: var(--pen); }
+  .rank {
+    font-size: 15px;
+    border: 1.5px solid var(--ink);
+    display: inline-block;
+    padding: 8px 18px;
+    margin: 6px 0 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%) rotate(-3deg);
+    background: var(--paper);
+    color: var(--stamp);
+    border: 3px double var(--stamp);
+    padding: 8px 20px;
+    font-family: "Avenir Next Condensed", "Arial Narrow", Arial, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-weight: 700;
+    font-size: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 50;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) rotate(-3deg) translateY(-6px); }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toast { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="folder">
+  <div class="cover-strip">
+    <span>Metropolitan Police — C.I.D.</span>
+    <span>Case file № 1938-114</span>
+    <span id="clue-counter">Clues filed: 0 / 17</span>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="Case file sections">
+    <button role="tab" aria-selected="true" data-tab="brief">The Brief</button>
+    <button role="tab" aria-selected="false" data-tab="hotel">The Hotel</button>
+    <button role="tab" aria-selected="false" data-tab="suspects">Suspects</button>
+    <button role="tab" aria-selected="false" data-tab="notebook">Notebook <span class="badge" id="nb-badge">0</span></button>
+    <button role="tab" aria-selected="false" data-tab="accuse">Accusation</button>
+  </nav>
+
+  <main class="sheet">
+
+    <!-- ============ BRIEF ============ -->
+    <section class="screen active" id="screen-brief">
+      <span class="stamp">Confidential</span>
+      <h1>Death at the Hotel&nbsp;Meridian</h1>
+      <div class="meta-row">
+        <span>Victim: Victor Halloway, 58</span>
+        <span>Scene: proprietor's office, 3rd floor</span>
+        <span>Night of 12 November 1938</span>
+      </div>
+
+      <div class="telegram">
+        INSPECTOR — PROCEED HOTEL MERIDIAN AT ONCE STOP PROPRIETOR VICTOR
+        HALLOWAY FOUND DEAD HIS OFFICE 12.40 AM STOP HEAD WOUND STOP HOUSE
+        DOCTOR CALLS IT MURDER STOP FIVE PERSONS OF INTEREST HELD ON PREMISES
+        STOP NO ARREST WITHOUT PROOF — COMMISSIONER
+      </div>
+
+      <p>The Meridian is the grandest hotel on the seafront, and tonight its
+      grandest suite of problems is yours. Victor Halloway was found slumped
+      across his desk, a wound at his temple and a bronze statuette on the
+      carpet beside him. The nightcap he took at midnight — as he did every
+      midnight for thirty years — stands half-drunk at his elbow.</p>
+      <p>Search the hotel. Question the household. When a witness holds
+      something back, find the evidence that makes them talk. And when you
+      finally knock on the Commissioner's door, bring the <em>who</em>, the
+      <em>how</em>, the <em>why</em> — and the proof to hang it on.</p>
+
+      <hr class="rule" />
+      <h2>Persons of interest</h2>
+      <ul class="cast">
+        <li><strong>Eleanor Halloway</strong>, 52 — the widow. Inherits the Meridian.</li>
+        <li><strong>Jasper Quill</strong>, 47 — business partner. His name is on the award found by the body.</li>
+        <li><strong>Ruth Calloway</strong>, 29 — the lounge singer. Last set ended at 11:45.</li>
+        <li><strong>Desmond Fisk</strong>, 61 — the concierge. Found the body. Keeps every key in the hotel — save one.</li>
+        <li><strong>Dr. Leonard Voss</strong>, 55 — house physician. First to examine the deceased.</li>
+      </ul>
+
+      <hr class="rule" />
+      <p class="hand" style="font-size: 22px;">Trust the evidence, not the performance. — A.P.</p>
+      <button class="btn" id="open-case">Open the investigation</button>
+    </section>
+
+    <!-- ============ HOTEL ============ -->
+    <section class="screen" id="screen-hotel">
+      <h2>The Hotel — search the premises</h2>
+      <div class="loc-nav" role="tablist" aria-label="Locations" id="loc-nav"></div>
+      <p id="loc-desc" style="font-size: 14px; color: var(--ink-faint); margin-top: 0;"></p>
+      <div class="spot-list" id="spot-list"></div>
+      <div class="finding" id="finding" hidden>
+        <div class="from" id="finding-from"></div>
+        <div id="finding-text"></div>
+      </div>
+    </section>
+
+    <!-- ============ SUSPECTS ============ -->
+    <section class="screen" id="screen-suspects">
+      <div id="suspect-index">
+        <h2>Suspects — conduct interviews</h2>
+        <div class="suspect-grid" id="suspect-grid"></div>
+      </div>
+      <div id="interview" hidden>
+        <button class="btn secondary" id="back-to-suspects" style="margin-bottom: 18px;">← All suspects</button>
+        <div class="interview-head">
+          <div class="mug" style="width: 84px; height: 84px; border: 1px solid var(--paper-line); margin: 0;"><div class="mono" id="iv-mono"></div></div>
+          <div>
+            <h3 id="iv-name" style="font-size: 18px;"></h3>
+            <div class="role" style="font-size: 13px; color: var(--ink-faint);" id="iv-role"></div>
+          </div>
+        </div>
+        <div class="topic-list" id="topic-list"></div>
+        <div class="transcript" id="transcript">
+          <div class="who" id="transcript-who">Interview transcript</div>
+          <div id="transcript-text">Choose a line of questioning.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ NOTEBOOK ============ -->
+    <section class="screen" id="screen-notebook">
+      <h2>The Notebook — clues on file</h2>
+      <div class="clue-grid" id="clue-grid"></div>
+      <p id="nb-empty" style="color: var(--ink-faint);">Nothing filed yet. Walk the hotel; press the household.</p>
+      <p class="hand nb-note" id="nb-hint" hidden>Dead men don't bleed. So when did the blow really fall?</p>
+    </section>
+
+    <!-- ============ ACCUSE ============ -->
+    <section class="screen" id="screen-accuse">
+      <div id="accuse-form-wrap">
+        <h2>The Accusation</h2>
+        <p>The Commissioner will back one arrest and one only. State your case, Inspector.</p>
+        <p id="thin-file" style="color: var(--stamp); font-size: 13.5px;" hidden>Your file is thin. You may accuse now, but a barrister would eat this brief alive.</p>
+
+        <fieldset>
+          <legend>I. Who killed Victor Halloway?</legend>
+          <div id="q-who"></div>
+        </fieldset>
+        <fieldset>
+          <legend>II. By what means?</legend>
+          <div id="q-how"></div>
+        </fieldset>
+        <fieldset>
+          <legend>III. To what end?</legend>
+          <div id="q-why"></div>
+        </fieldset>
+        <fieldset>
+          <legend>IV. Present your proof — exactly three exhibits</legend>
+          <p class="proof-note" id="proof-note">Select three clues from your notebook that carry the case.</p>
+          <div id="q-proof"></div>
+        </fieldset>
+
+        <button class="btn" id="submit-accuse">Bring the charge</button>
+      </div>
+
+      <div class="verdict" id="verdict" hidden>
+        <span class="stamp big-stamp" id="verdict-stamp"></span>
+        <div class="rank" id="verdict-rank"></div>
+        <div id="verdict-text" style="max-width: 62ch; font-size: 14.5px;"></div>
+        <div style="margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap;">
+          <button class="btn secondary" id="reopen" hidden>Reopen the investigation</button>
+          <button class="btn" id="restart" hidden>Begin a new case file</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ================= CASE DATA ================= */
+
+  const CLUES = {
+    "bloodless-wound": { kind: "physical", name: "The Wound That Didn't Bleed", note: "A heavy blow to the right temple — and scarcely a teaspoon of blood. Head wounds bleed like burst pipes on the living. He was struck after his heart had stopped." },
+    "tainted-glass": { kind: "physical", name: "The Nightcap Glass", note: "Beneath the peat of the whisky, something else in the dregs: sweetish, chemical, like pear drops. The decanter smells honest. The glass does not." },
+    "statuette": { kind: "physical", name: "The Bronze Statuette", note: "Hoteliers' Guild award, 1935, engraved JASPER QUILL. Wiped clean of prints — then laid beside the body like a signature. Murderers hide weapons. This one was left to be found." },
+    "unsent-note": { kind: "physical", name: "The Unsent Note", note: "A draft in Victor's hand, still on the blotter: “L.V. — The dispensary ledger does not lie, and neither do I. Return what you took, or the Guild board hears of it Friday. Settle it with me tonight. — V.H.”" },
+    "handkerchief": { kind: "physical", name: "The Lace Handkerchief", note: "Dropped by the office door. Lace, monogrammed R.C., scented with stage powder." },
+    "hotel-ledger": { kind: "physical", name: "The Hotel Ledger", note: "£1,200 in unexplained withdrawals, countersigned J.Q. Beside it, torn brown wrapping paper marked DISPENSARY — but the dispensary ledger itself is gone from the safe." },
+    "razored-page": { kind: "physical", name: "The Razored Register", note: "The infirmary poisons register: this week's page cut out clean with a blade. The stub remains." },
+    "missing-bottle": { kind: "physical", name: "The Missing Bottle", note: "The medicine cabinet: lock unscratched, opened with its own key. On the shelf, a dust ring where a bottle stood, and a chipped label edge reading CHLORAL HYDRAT—." },
+    "cabinet-ring": { kind: "physical", name: "The Trophy Cabinet", note: "Lounge display cabinet ajar, a dust ring where Quill's award stood. Fisk confirms it was there when the maid polished at eleven. Taken after 11 p.m., by someone passing through the lounge." },
+    "blind-corner": { kind: "physical", name: "The Unwatched Tray", note: "The service counter where the nightcap tray waited from 11:35 to 11:45 sits in a blind corner between the bar and the back stairs — out of the barman's sight entirely." },
+    "midnight-habit": { kind: "testimony", name: "Midnight Sharp", note: "Eleanor Halloway: Victor took his nightcap at midnight sharp, every night for thirty years. Anyone in the hotel could time a poison by it." },
+    "missing-minutes": { kind: "testimony", name: "Twenty Missing Minutes", note: "Jasper Quill: Voss left the card table twice — 11:40 “for his cigarette case,” and again at 12:25 for “a guest with a fever.” Voss claims he stepped out once, briefly." },
+    "doctors-debts": { kind: "testimony", name: "The Doctor's Markers", note: "Jasper Quill: Dr. Voss owes his private table four hundred pounds and has been signing markers since March." },
+    "ruth-sighting": { kind: "testimony", name: "The Woman on the Stairs", note: "Ruth Calloway: at half past midnight she passed Dr. Voss coming down the back stairs, grey as ash, his bag clutched to his chest. Minutes later she found Victor dead — and fled." },
+    "only-key": { kind: "testimony", name: "The Only Key", note: "Fisk: the dispensary cabinet has one key, and Dr. Voss wears it on his watch chain. No second key exists. No forced entry." },
+    "doctors-verdict": { kind: "testimony", name: "The Doctor's Verdict", note: "Dr. Voss's own report: “death was instantaneous — massive cranial trauma.” But the wound didn't bleed. His medical verdict is a lie, and he is the one man who couldn't miss it." },
+    "doctors-panic": { kind: "testimony", name: "The Doctor's Panic", note: "Confronted, Voss admits he was in the office around 12:30 and “found him dead” — and told no one. Cowardice, he calls it." }
+  };
+  const CLUE_TOTAL = Object.keys(CLUES).length;
+  const DAMNING = new Set(["bloodless-wound", "tainted-glass", "unsent-note", "razored-page", "missing-bottle", "only-key", "missing-minutes", "ruth-sighting", "doctors-debts", "doctors-verdict", "doctors-panic"]);
+
+  const LOCATIONS = [
+    {
+      id: "office",
+      name: "The Office",
+      desc: "Third floor. The proprietor's office, sealed since 12:55 a.m. The lamps are still burning.",
+      spots: [
+        { id: "body", label: "Examine the body", clue: "bloodless-wound",
+          text: "Halloway lies across the desk as he fell. A single heavy blow to the right temple — the skin split, the bone marked. And yet: scarcely a teaspoon of blood on the blotter. You have seen head wounds before, Inspector. On the living, they bleed like burst pipes. Dead men don't bleed. Whoever swung that statuette swung it at a corpse." },
+        { id: "tray", label: "The nightcap tray", clue: "tainted-glass",
+          text: "A silver tray: crystal decanter, one glass, half-drunk. You nose the glass the way the barman taught you. Beneath the peat there is something else — sweetish, chemical, like pear drops. The decanter smells honest. Only the glass was dressed for the occasion." },
+        { id: "weapon", label: "The statuette on the carpet", clue: "statuette",
+          text: "Bronze, heavy as a flat-iron. HOTELIERS' GUILD — JASPER QUILL — 1935. The handle has been wiped scrupulously clean… and then the thing was laid beside the body in plain view. Murderers hide weapons. This one was arranged, like flowers." },
+        { id: "blotter", label: "The desk blotter", clue: "unsent-note",
+          text: "Under the corner of the blotter, a draft in Victor's own hand, twice crossed out and begun again: “L.V. — The dispensary ledger does not lie, and neither do I. Return what you took, or the Guild board hears of it Friday. Settle it with me tonight. — V.H.” L.V. Now who in this hotel signs himself L.V.?" },
+        { id: "doorway", label: "The doorway", clue: "handkerchief",
+          text: "Caught against the skirting just inside the door: a lace handkerchief, monogrammed R.C., carrying a breath of stage powder and lily of the valley. Someone stood at this door — and left in a hurry." },
+        { id: "safe", label: "The open safe", clue: "hotel-ledger",
+          text: "The safe stands ajar — opened with the combination, not forced. Inside, the hotel accounts: £1,200 in withdrawals over two years, each countersigned J.Q. Beside the ledger, torn brown wrapping paper marked DISPENSARY in the concierge's neat hand. Whatever book that paper held is gone." }
+      ]
+    },
+    {
+      id: "lounge",
+      name: "The Lounge",
+      desc: "Ground floor. Palm court, bar, bandstand and card table. The last guests were shepherded out at one o'clock.",
+      spots: [
+        { id: "cabinet", label: "The trophy cabinet", clue: "cabinet-ring",
+          text: "The display cabinet by the cloakroom stands ajar. On the middle shelf, a crisp ring in the dust where Quill's Guild award has stood since 1935. Fisk confirms the maid polished the case at eleven and the award was in it. Taken after 11 p.m., then — by someone who walked this lounge while the card game was still going." },
+        { id: "counter", label: "The service counter", clue: "blind-corner",
+          text: "Here the nightcap tray waited, poured and ready, from 11:35 until Fisk carried it up at 11:45. You stand where it stood. The counter sits in a blind corner between the bar and the door to the back stairs — the barman cannot see it from his station. Ten unwatched minutes, every night, at the same hour." },
+        { id: "cardtable", label: "The card table",
+          text: "Ashtrays, a scatter of markers, a dead rubber of bridge. Two chairs pushed back carelessly, as their owners left and returned. The players will remember who left, and when. Ask them." },
+        { id: "bandstand", label: "The bandstand",
+          text: "Miss Calloway's sheet music still on the stand. Tucked between two songs, a corner of hotel notepaper in a man's hand: “After midnight. — V.” You put it back. For now." }
+      ]
+    },
+    {
+      id: "infirmary",
+      name: "The Infirmary",
+      desc: "Basement corridor. Two beds, a desk, and the locked dispensary cabinet. Dr. Voss's little kingdom.",
+      spots: [
+        { id: "register", label: "The poisons register", clue: "razored-page",
+          text: "Every dangerous drug signed in and out, in Voss's copperplate — until this week. This week's page has been cut out with a razor, flush to the binding. The stub remains, clean as a surgeon's incision. A man razors out a page for one reason: what was written on it." },
+        { id: "cabinet2", label: "The medicine cabinet", clue: "missing-bottle",
+          text: "The glass is unbroken; the lock unscratched. Opened with its own key, then. On the second shelf, a gap in the ranked bottles and a ring in the dust. Caught on the shelf edge, a chip of torn label: CHLORAL HYDRAT—. Knockout drops, Inspector. Sweetish. Like pear drops." },
+        { id: "daybook", label: "The doctor's daybook",
+          text: "Appointments in a tired hand. Tuesday: “V.H., private — the ledger question.” Wednesday and Thursday: nothing. Friday's entry, half-erased: “Guild board, 8 p.m.” The doctor knew what Friday held." }
+      ]
+    }
+  ];
+
+  const SUSPECTS = [
+    {
+      id: "eleanor", name: "Eleanor Halloway", role: "The widow, 52", mono: "EH",
+      topics: [
+        { id: "whereabouts", label: "Her whereabouts that night",
+          text: "“I was in the lounge with the Ashworths until a quarter past midnight, Inspector. Bridge and bad sherry. Forty people saw me, and the Ashworths will bore you with the score if you let them.”" },
+        { id: "marriage", label: "The marriage",
+          text: "“You've heard the talk downstairs; don't pretend otherwise. Victor collected beautiful things and lost interest in them. I stopped being surprised somewhere around 1930. If I killed every man who disappointed me, Inspector, the coast would be littered.”" },
+        { id: "habits", label: "Victor's habits", clue: "midnight-habit",
+          text: "“Victor took his nightcap at midnight sharp. Every night for thirty years — you could set the hotel clocks by it, and the staff did. Whisky from his own decanter, one glass, carried up at a quarter to twelve. The whole house knew the ritual. I imagine that interests you.”" },
+        { id: "will", label: "The will",
+          text: "“I inherit the Meridian; I won't insult you by pretending otherwise. But I signed a settlement in '31 — I was provided for whether Victor lived, died, or ran off with the coat-check girl. Fisk keeps a copy. Fisk keeps everything.”" }
+      ]
+    },
+    {
+      id: "jasper", name: "Jasper Quill", role: "Business partner, 47", mono: "JQ",
+      topics: [
+        { id: "cardgame", label: "The card game", clue: "missing-minutes",
+          text: "“We sat down at eleven — myself, Voss, the Ashworth boy, old Renfield. Voss left the table twice. Quarter to twelve, ‘for his cigarette case’ — gone ten minutes, came back smelling of the stair carpet, not tobacco. Then again at five-and-twenty past midnight, some guest with a fever. Second time he came back looking like the cards had personally insulted him.”" },
+        { id: "ledger", label: "The withdrawals in the ledger", requires: ["hotel-ledger"], lockHint: "You'd want the hotel's books in hand before raising money with him.",
+          text: "“Advances, Inspector, not theft — there's a difference a businessman understands. Victor countersigned half of them himself; look closer at the initials. I'd have squared it by spring. A man doesn't murder his partner over money he can repay. He murders him over money he can't.” He says that last part slowly, as if he's thought about whose debts those might be." },
+        { id: "statuette", label: "The statuette", requires: ["statuette"], lockHint: "Better to have seen the weapon before asking about it.",
+          text: "“My Guild award? It has sat in the lounge cabinet since 1935 — ask Fisk, he polishes it fortnightly with the silver. I haven't touched the thing in years. And you say it was wiped clean? Curious housekeeping, Inspector — a man wiping another man's award. My prints belonged on it.”" },
+        { id: "voss", label: "Dr. Voss", requires: ["razored-page", "ruth-sighting"], requiresAny: true, clue: "doctors-debts", lockHint: "You'd need a reason to ask about the doctor.",
+          text: "He glances at the door, then leans in. “Since you're asking. The good doctor owes my table four hundred pounds and has been signing markers since March. I hold the paper. A man that deep doesn't leave a winning rubber twice in one night on a whim, Inspector — and Wednesday he was winning.”" }
+      ]
+    },
+    {
+      id: "ruth", name: "Ruth Calloway", role: "The lounge singer, 29", mono: "RC",
+      topics: [
+        { id: "lastset", label: "Her last set",
+          text: "“I finished at a quarter to twelve, took a soda water at the bar, and went up the back stairs to my room. Alone.” A beat, then the stage smile. “Singers usually are, Inspector.”" },
+        { id: "victor", label: "Mr. Halloway",
+          text: "“Mr. Halloway was kind to me. Kinder than most owners are to the entertainment. That is all it was, and I'll thank you not to make it sound like more.” Her hands are folded very still in her lap, the way people hold them when they're lying." },
+        { id: "handkerchief", label: "The handkerchief at the office door", requires: ["handkerchief"], clue: "ruth-sighting", lockHint: "You need something of hers to press her with.",
+          text: "She looks at the lace a long moment, and the stage goes out of her. “All right. Yes. Victor and I — since the spring. He said after midnight, he always said after midnight. I went up at half past. On the back stairs I passed Dr. Voss coming down — grey as ash, his bag clutched to his chest like a shield. He didn't even see me. When I reached the office the door was open, and Victor was… I ran, Inspector. God forgive me, I dropped everything and ran.”" }
+      ]
+    },
+    {
+      id: "fisk", name: "Desmond Fisk", role: "The concierge, 61", mono: "DF",
+      topics: [
+        { id: "body", label: "Finding the body",
+          text: "“I went up at 12:40 to collect the tray, as I have done for eleven years. Mr. Halloway was at his desk. On it. I have seen the dead before, Inspector — Ypres — and I know better than to touch them. I telephoned the police from the hall and stood at the door until your sergeant arrived.”" },
+        { id: "tray", label: "The nightcap tray",
+          text: "“The bar dresses the tray at half past eleven; it waits on the service counter until I carry it up at a quarter to twelve. Wednesday was no different. Mr. Halloway was on the telephone when I brought it in — alive, and in fine temper. Fine temper for him, that is.”" },
+        { id: "dispensary", label: "The dispensary key", requires: ["razored-page"], clue: "only-key", lockHint: "You'd want cause to ask about the infirmary first.",
+          text: "“The dispensary cabinet? One key, Inspector, and Dr. Voss wears it on his watch chain. Mr. Halloway insisted on the arrangement after a chambermaid helped herself to the laudanum in '36. There is no second key. I would know — I keep every other key in this hotel, and it grieves me to keep all but one.”" },
+        { id: "household", label: "What the household knows",
+          text: "“A hotel hears everything, Inspector. The master and Miss Calloway — that was general knowledge below stairs since Easter. Mr. Quill's arrangements with the accounts, likewise. And on Tuesday the master had me fetch Dr. Voss's dispensary ledger up to his office, wrapped in brown paper, and he was not smiling when he asked. Draw your own conclusions. I only keep the doors.”" }
+      ]
+    },
+    {
+      id: "voss", name: "Dr. Leonard Voss", role: "House physician, 55", mono: "LV",
+      topics: [
+        { id: "verdict", label: "His medical verdict", clue: "doctors-verdict",
+          text: "“I examined him at once, naturally. Death was instantaneous — massive cranial trauma to the right temple. He was dead before he touched the desk; the blow did it all. You may quote my report to the coroner, Inspector, and spare the widow an inquest circus.” He is very fluent. He has said this several times tonight." },
+        { id: "evening", label: "His evening",
+          text: "“I was at cards from eleven o'clock. I stepped out once — once — for my cigarette case, five minutes, no more. Quill will confirm it; he never takes his eyes off the table when he's holding my markers—” He stops. “When he's winning, I mean to say.”" },
+        { id: "chloral", label: "The chloral hydrate", requires: ["missing-bottle"], lockHint: "You'd need to know what's missing from his cabinet first.",
+          text: "“That bottle was exhausted in the spring — a guest with night terrors; it will be in the register.” You mention the razored page. A small pause. “Then take it up with whoever cleans the infirmary. Pages do not vanish by themselves— that is to say, carelessness, Inspector. I am a physician, not a poisoner.” The watch chain at his waistcoat is very still; his thumb keeps finding the key on it." },
+        { id: "confront", label: "The woman on the stairs", requires: ["ruth-sighting", "missing-minutes"], clue: "doctors-panic", lockHint: "You'd need a witness and a hole in his alibi before playing this card.",
+          text: "“Miss Calloway saw—” The fluency goes. He sits down without asking. “Very well. I went up the second time because— because I heard he had been taken ill. As his physician. I found him dead at his desk and I— I panicked, Inspector. A doctor found standing over the body of a man he's meant to answer to is ruined either way, innocent or not. So I said nothing. That is cowardice. It is not murder. And you will need a great deal more than a songbird on a staircase to say otherwise.” He does not explain the fever patient. There was no fever patient." }
+      ]
+    }
+  ];
+
+  const HOW_OPTIONS = [
+    { id: "blow", label: "A blow to the head with the statuette" },
+    { id: "poison", label: "Chloral hydrate in the midnight nightcap" },
+    { id: "heart", label: "A weak heart — natural causes, dressed up after" }
+  ];
+  const WHY_OPTIONS = [
+    { id: "inherit", label: "To inherit the Meridian" },
+    { id: "embezzle", label: "To bury the embezzlement in the hotel accounts" },
+    { id: "affair", label: "A love affair turned dangerous" },
+    { id: "exposure", label: "To silence exposure — a theft about to be reported, and debts closing in" }
+  ];
+  const SOLUTION = { who: "voss", how: "poison", why: "exposure" };
+
+  const EPILOGUE =
+    "Here is the truth of it, as it goes into the file. Victor Halloway summoned his dispensary ledger on Tuesday and found what Dr. Voss had been taking from the cabinet to service four hundred pounds of gambling markers. He gave Voss until Friday's Guild board meeting — settle it tonight, said the note on the blotter. So on Wednesday night Voss settled it. At 11:40 he left the card table, and in the blind corner by the back stairs he dressed the master's nightcap glass with chloral hydrate from the one cabinet only he could open. Midnight sharp, as it had for thirty years, the nightcap did its work. At 12:25 Voss went up again — the fever patient who never existed — found Halloway dead as prescribed, and swung Jasper Quill's award into a dead man's temple to buy himself a murderer: the partner with his initials in the ledger and his name on the bronze. He wiped the handle clean — cleaner than it had any right to be — razored the week from his register, and walked back down into Ruth Calloway's line of sight, grey as ash. The wound that didn't bleed hanged him. Dead men don't bleed, and no physician alive misreads that — he was counting on no one looking past his own report.";
+
+  const REBUTTALS = {
+    eleanor: "Eleanor Halloway rises, unhurried. “Forty guests, Inspector, and the Ashworths' score-card.” The alibi holds like a bank vault. The charge is dismissed before supper.",
+    jasper: "Quill's barrister takes eleven minutes. The award was wiped clean of the very prints that belonged on it; his client never left a card table full of witnesses at midnight. The bronze was not a signature, the barrister purrs — it was a forgery of one.",
+    ruth: "Ruth Calloway weeps, and the magistrate frowns at you. A dropped handkerchief and a dead lover make a scandal, not a murder. Nothing puts poison — or a key — in her hands.",
+    fisk: "Fisk stands very straight and says only, “Eleven years, sir.” The barman, the bell-boy and the night porter account for every minute of his evening between tray and telephone. You have arrested the one man who touched nothing."
+  };
+
+  /* ================= STATE ================= */
+
+  const state = {
+    clues: [],
+    seenSpots: {},
+    asked: {},
+    attempts: 0,
+    solved: false
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function save() {
+    try { localStorage.setItem("meridian-case", JSON.stringify(state)); } catch (e) {}
+  }
+  function load() {
+    try {
+      const raw = localStorage.getItem("meridian-case");
+      if (!raw) return;
+      const s = JSON.parse(raw);
+      if (s && Array.isArray(s.clues)) Object.assign(state, s);
+    } catch (e) {}
+  }
+
+  function hasClue(id) { return state.clues.indexOf(id) !== -1; }
+
+  function fileClue(id) {
+    if (!CLUES[id] || hasClue(id)) return false;
+    state.clues.push(id);
+    save();
+    updateCounters();
+    toast("Clue filed — " + CLUES[id].name);
+    return true;
+  }
+
+  function updateCounters() {
+    $("clue-counter").textContent = "Clues filed: " + state.clues.length + " / " + CLUE_TOTAL;
+    $("nb-badge").textContent = state.clues.length;
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  /* ================= TYPEWRITER ================= */
+
+  let typeTimer = null;
+  function typeInto(el, text) {
+    clearInterval(typeTimer);
+    if (REDUCED) { el.textContent = text; return; }
+    el.textContent = "";
+    let i = 0;
+    const step = Math.max(1, Math.round(text.length / 220));
+    typeTimer = setInterval(() => {
+      i += step;
+      el.textContent = text.slice(0, i);
+      if (i >= text.length) clearInterval(typeTimer);
+    }, 12);
+    el.onclick = () => { clearInterval(typeTimer); el.textContent = text; };
+  }
+
+  /* ================= TABS ================= */
+
+  const tabs = document.querySelectorAll(".tabs button");
+  function showTab(name) {
+    tabs.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+    document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+    $("screen-" + name).classList.add("active");
+    if (name === "notebook") renderNotebook();
+    if (name === "suspects") renderSuspectIndex();
+    if (name === "accuse") renderAccuse();
+  }
+  tabs.forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+  $("open-case").addEventListener("click", () => showTab("hotel"));
+
+  /* ================= LOCATIONS ================= */
+
+  let currentLoc = LOCATIONS[0].id;
+
+  function renderLocNav() {
+    const nav = $("loc-nav");
+    nav.innerHTML = "";
+    LOCATIONS.forEach((loc) => {
+      const b = document.createElement("button");
+      b.textContent = loc.name;
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", String(loc.id === currentLoc));
+      b.addEventListener("click", () => {
+        currentLoc = loc.id;
+        $("finding").hidden = true;
+        renderLocNav();
+        renderSpots();
+      });
+      nav.appendChild(b);
+    });
+    $("loc-desc").textContent = LOCATIONS.find((l) => l.id === currentLoc).desc;
+  }
+
+  function renderSpots() {
+    const loc = LOCATIONS.find((l) => l.id === currentLoc);
+    const list = $("spot-list");
+    list.innerHTML = "";
+    loc.spots.forEach((spot) => {
+      const key = loc.id + "/" + spot.id;
+      const b = document.createElement("button");
+      b.className = "spot";
+      const seen = !!state.seenSpots[key];
+      const tickTxt = seen ? (spot.clue ? "clue filed" : "examined") : "unexamined";
+      b.innerHTML = "<span>" + spot.label + "</span><span class=\"tick" + (seen && spot.clue ? " clued" : "") + "\">" + tickTxt + "</span>";
+      b.addEventListener("click", () => {
+        state.seenSpots[key] = true;
+        save();
+        $("finding").hidden = false;
+        $("finding-from").textContent = loc.name + " — " + spot.label;
+        typeInto($("finding-text"), spot.text);
+        if (spot.clue) fileClue(spot.clue);
+        renderSpots();
+      });
+      list.appendChild(b);
+    });
+  }
+
+  /* ================= SUSPECTS ================= */
+
+  let currentSuspect = null;
+
+  function timesAsked(sid) {
+    const s = SUSPECTS.find((x) => x.id === sid);
+    return s.topics.filter((t) => state.asked[sid + "/" + t.id]).length;
+  }
+
+  function renderSuspectIndex() {
+    $("interview").hidden = true;
+    $("suspect-index").hidden = false;
+    const grid = $("suspect-grid");
+    grid.innerHTML = "";
+    SUSPECTS.forEach((s) => {
+      const card = document.createElement("button");
+      card.className = "suspect-card";
+      const asked = timesAsked(s.id);
+      card.innerHTML =
+        "<div class=\"mug\"><div class=\"mono\">" + s.mono + "</div></div>" +
+        "<h3>" + s.name + "</h3>" +
+        "<div class=\"role\">" + s.role + "</div>" +
+        (asked ? "<div class=\"asked\">" + asked + "/" + s.topics.length + " lines pursued</div>" : "");
+      card.addEventListener("click", () => openInterview(s.id));
+      grid.appendChild(card);
+    });
+  }
+
+  function topicUnlocked(t) {
+    if (!t.requires) return true;
+    if (t.requiresAny) return t.requires.some(hasClue);
+    return t.requires.every(hasClue);
+  }
+
+  function openInterview(sid) {
+    currentSuspect = sid;
+    const s = SUSPECTS.find((x) => x.id === sid);
+    $("suspect-index").hidden = true;
+    $("interview").hidden = false;
+    $("iv-mono").textContent = s.mono;
+    $("iv-name").textContent = s.name;
+    $("iv-role").textContent = s.role;
+    $("transcript-who").textContent = "Interview transcript — " + s.name;
+    $("transcript-text").textContent = "Choose a line of questioning.";
+    renderTopics();
+  }
+
+  function renderTopics() {
+    const s = SUSPECTS.find((x) => x.id === currentSuspect);
+    const list = $("topic-list");
+    list.innerHTML = "";
+    s.topics.forEach((t) => {
+      const b = document.createElement("button");
+      b.className = "topic";
+      const unlocked = topicUnlocked(t);
+      const asked = !!state.asked[s.id + "/" + t.id];
+      if (asked) b.classList.add("asked-t");
+      if (!unlocked) {
+        b.disabled = true;
+        b.innerHTML = "<span>" + t.label + "</span><span class=\"hint\">" + (t.lockHint || "Locked — you lack the evidence to raise it.") + "</span>";
+      } else {
+        b.innerHTML = "<span>" + (asked ? "✓ " : "") + t.label + "</span>";
+        b.addEventListener("click", () => {
+          state.asked[s.id + "/" + t.id] = true;
+          save();
+          typeInto($("transcript-text"), t.text);
+          if (t.clue) fileClue(t.clue);
+          renderTopics();
+        });
+      }
+      list.appendChild(b);
+    });
+  }
+
+  $("back-to-suspects").addEventListener("click", renderSuspectIndex);
+
+  /* ================= NOTEBOOK ================= */
+
+  function renderNotebook() {
+    const grid = $("clue-grid");
+    grid.innerHTML = "";
+    $("nb-empty").hidden = state.clues.length > 0;
+    $("nb-hint").hidden = !(hasClue("bloodless-wound") && hasClue("doctors-verdict"));
+    state.clues.forEach((id) => {
+      const c = CLUES[id];
+      const card = document.createElement("div");
+      card.className = "clue-card";
+      card.innerHTML =
+        "<span class=\"clue-kind" + (c.kind === "testimony" ? " testimony" : "") + "\">" + (c.kind === "testimony" ? "Testimony" : "Physical evidence") + "</span>" +
+        "<h3>" + c.name + "</h3><p>" + c.note + "</p>";
+      grid.appendChild(card);
+    });
+  }
+
+  /* ================= ACCUSE ================= */
+
+  function radioGroup(containerId, name, options) {
+    const box = $(containerId);
+    box.innerHTML = "";
+    options.forEach((o) => {
+      const l = document.createElement("label");
+      l.className = "choice";
+      l.innerHTML = "<input type=\"radio\" name=\"" + name + "\" value=\"" + o.id + "\"><span>" + o.label + "</span>";
+      box.appendChild(l);
+    });
+  }
+
+  function renderAccuse() {
+    if (state.solved) return;
+    $("verdict").hidden = true;
+    $("accuse-form-wrap").hidden = false;
+    $("thin-file").hidden = state.clues.length >= 8;
+    radioGroup("q-who", "who", SUSPECTS.map((s) => ({ id: s.id, label: s.name + " — " + s.role.toLowerCase() })));
+    radioGroup("q-how", "how", HOW_OPTIONS);
+    radioGroup("q-why", "why", WHY_OPTIONS);
+
+    const proofBox = $("q-proof");
+    proofBox.innerHTML = "";
+    if (state.clues.length === 0) {
+      proofBox.innerHTML = "<p style=\"color: var(--ink-faint); font-size: 13.5px;\">Your notebook is empty, Inspector.</p>";
+    }
+    state.clues.forEach((id) => {
+      const l = document.createElement("label");
+      l.className = "choice";
+      l.innerHTML = "<input type=\"checkbox\" name=\"proof\" value=\"" + id + "\"><span>" + CLUES[id].name + "</span>";
+      proofBox.appendChild(l);
+    });
+    proofBox.onchange = (() => {
+      const checked = proofBox.querySelectorAll("input:checked");
+      proofBox.querySelectorAll("input:not(:checked)").forEach((i) => { i.disabled = checked.length >= 3; });
+      $("proof-note").textContent = checked.length + " of 3 exhibits selected.";
+    });
+  }
+
+  function pick(name) {
+    const el = document.querySelector("input[name=\"" + name + "\"]:checked");
+    return el ? el.value : null;
+  }
+
+  $("submit-accuse").addEventListener("click", () => {
+    const who = pick("who"), how = pick("how"), why = pick("why");
+    const proof = Array.from(document.querySelectorAll("input[name=\"proof\"]:checked")).map((i) => i.value);
+    if (!who || !how || !why) { toast("Answer all three questions, Inspector"); return; }
+    if (proof.length !== 3) { toast("Exactly three exhibits are required"); return; }
+    state.attempts += 1;
+    save();
+    deliverVerdict(who, how, why, proof);
+  });
+
+  function deliverVerdict(who, how, why, proof) {
+    $("accuse-form-wrap").hidden = true;
+    const v = $("verdict");
+    v.hidden = false;
+    const stamp = $("verdict-stamp");
+    const rank = $("verdict-rank");
+    const text = $("verdict-text");
+    $("reopen").hidden = true;
+    $("restart").hidden = true;
+
+    const damningCount = proof.filter((p) => DAMNING.has(p)).length;
+
+    if (who !== SOLUTION.who) {
+      stamp.textContent = "Case Open";
+      stamp.className = "stamp big-stamp open";
+      rank.textContent = "Verdict: charge dismissed";
+      text.innerHTML = "<p>" + REBUTTALS[who] + "</p><p>By the morning train, one of the Meridian's guests has quietly checked out — the one whose evening never did add up. The Commissioner's memo is brief and unkind.</p><p class=\"hand\" style=\"font-size:20px\">The file stays open. Look again at who could open that cabinet — and at a wound that never bled.</p>";
+      $("reopen").hidden = false;
+      return;
+    }
+
+    if (how !== SOLUTION.how) {
+      stamp.textContent = "Case Open";
+      stamp.className = "stamp big-stamp open";
+      rank.textContent = "Verdict: acquitted — wrong instrument";
+      text.innerHTML = "<p>You name the right man, and his barrister thanks you for it. " + (how === "blow"
+        ? "“A blow, Inspector? Then explain to the jury why the wound scarcely bled. My learned friend's own file says dead men don't bleed.” The statuette was theatre, and the defence plays it better than you did."
+        : "“Natural causes, dressed after? Then who razored the poisons register, and where is the chloral?” The jury never hears a cause of death it can believe.") +
+        " Voss walks. He does not return to the Meridian.</p><p class=\"hand\" style=\"font-size:20px\">Smell the glass again. Pear drops.</p>";
+      $("reopen").hidden = false;
+      return;
+    }
+
+    state.solved = true;
+    save();
+    stamp.textContent = "Case Closed";
+    stamp.className = "stamp big-stamp";
+    const motiveRight = why === SOLUTION.why;
+    const score = (motiveRight ? 1 : 0) + damningCount;
+    let rankTxt, rankNote;
+    if (score >= 4) {
+      rankTxt = "Rank: Chief Inspector";
+      rankNote = "Motive, means, opportunity — and three exhibits a jury can hold in its hands. A hanging brief. The Commissioner signs it without reading past the first page.";
+    } else if (score >= 3) {
+      rankTxt = "Rank: Inspector";
+      rankNote = (motiveRight ? "The case holds, though one of your exhibits made the barrister smile." : "The arrest is sound, but you argued the wrong motive — the jury convicts on the evidence, not your story.") + " Voss is convicted; counsel calls it a near thing, but counsel always does.";
+    } else {
+      rankTxt = "Rank: Detective Sergeant";
+      rankNote = "The right man in the dock — but your exhibits were scenery, not proof, and the motive you argued wobbled. Voss is convicted on the coroner's evidence more than yours. The Commissioner suggests, gently, more time in the notebook.";
+    }
+    rank.textContent = rankTxt;
+    text.innerHTML =
+      "<p><strong>Dr. Leonard Voss is arrested at the foot of the grand staircase.</strong> He surrenders the dispensary key from his watch chain without being asked — which is, in its way, the confession.</p>" +
+      "<p>" + rankNote + "</p>" +
+      "<hr class=\"rule\" /><p style=\"font-size: 13.5px;\">" + EPILOGUE + "</p>" +
+      "<p style=\"color: var(--ink-faint); font-size: 12.5px;\">Clues filed: " + state.clues.length + " / " + CLUE_TOTAL + " · Accusations brought: " + state.attempts + "</p>";
+    $("restart").hidden = false;
+  }
+
+  $("reopen").addEventListener("click", () => {
+    $("verdict").hidden = true;
+    renderAccuse();
+    showTab("hotel");
+    toast("The investigation is reopened");
+  });
+
+  $("restart").addEventListener("click", () => {
+    try { localStorage.removeItem("meridian-case"); } catch (e) {}
+    state.clues = [];
+    state.seenSpots = {};
+    state.asked = {};
+    state.attempts = 0;
+    state.solved = false;
+    updateCounters();
+    $("verdict").hidden = true;
+    $("accuse-form-wrap").hidden = false;
+    renderLocNav();
+    renderSpots();
+    showTab("brief");
+  });
+
+  /* ================= INIT ================= */
+
+  load();
+  updateCounters();
+  renderLocNav();
+  renderSpots();
+})();
+</script>
+</body>
+</html>
