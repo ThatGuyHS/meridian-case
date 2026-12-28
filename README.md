@@ -1,20 +1,23 @@
-# Death at the Hotel Meridian 🕵️
+# Death at the Hotel Meridian
 
-A browser detective game — a 1938 murder mystery played as a police case file. Zero dependencies, one HTML file.
+A detective game for the browser, played as a police case file from 1938. The whole game is one HTML file with no dependencies.
 
-**Play:** open `index.html` in any browser. Progress saves to localStorage.
+**[Play it here](https://meridian-case-sigma.vercel.app)**, or open `index.html` in any browser. Progress is saved in localStorage.
+
+![The search view, with three locations and a list of things to examine](docs/screenshot.png)
 
 ## The case
 
-Victor Halloway, proprietor of the Hotel Meridian, is found dead in his office at 12:40 a.m. — a head wound, a bronze statuette on the carpet, and a half-drunk midnight nightcap at his elbow.
+Victor Halloway, who runs the Hotel Meridian, is found dead in his office at 12:40 a.m. He has a head wound, there is a bronze statuette on the carpet, and his midnight nightcap is half drunk.
 
-- **Search** three locations across 13 examinable spots
-- **Interrogate** five suspects — some testimony is locked until you find the evidence to press with
-- **File** 17 clues (physical evidence + testimony) in your notebook
-- **Accuse**: name the who, how, and why, then present exactly three exhibits. Your arrest is graded Detective Sergeant → Chief Inspector on whether the proof would actually convict.
+You search three locations with 13 things to examine and question five suspects. Some of them only talk once you have found the evidence to press them with. Everything you find goes into a notebook that holds 17 clues.
 
-The mystery is fair-play solvable: staged crime scene, a frame-up, a red-herring embezzlement, and cross-checkable timelines.
+When you think you know, you name who did it, how and why, and back it up with exactly three exhibits. You are graded from Detective Sergeant to Chief Inspector, depending on whether your proof would hold up in court. The clues are enough to solve it without guessing.
 
-## Tech
+## How it's built
 
-Single self-contained `index.html` — vanilla JS, no build, no CDN fonts (system typewriter stacks). Light/dark themes via `prefers-color-scheme` + `data-theme` tokens; respects `prefers-reduced-motion`.
+Plain JavaScript in a single `index.html`, with no build step. The typewriter look uses fonts already on your system. It follows your light or dark theme and your reduced-motion setting.
+
+## License
+
+MIT
